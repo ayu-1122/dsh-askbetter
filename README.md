@@ -29,24 +29,32 @@ agent 识别到 `/askbetter` 前缀后，会用当前会话的模型生成**多�
 ## 原理
 
 - **Host**（`lib/index.js`）：
-  - 注册 agent 工具 `askbetter_generate`（`ctx.tools.register`），用当前会话的
-    provider/model 调用 LLM 一次生成 6 份提示词（JSON 输出 + 校验），
-    返回 markdown 文本；
-  - 通过 `ctx.systemPrompt.section` 注入指令：用户消息以 `/askbetter` 开头时，
-    agent 调用该工具并把结果原样展示给用户。
-- **Client**（`lib/client.js`）：只在 `/` 菜单里提示 `/askbetter` 用法，
-  不拦截回车、无弹窗——消息走正常发送流程。
+  - typert remote `askBetter.generate`：客户端命令模式下调用，一次生成 6 份提示词（JSON 输出 + 校验 + 占位符拦截）；
+  - agent 工具 `askbetter_generate`：直接发送 `/askbetter 需求` 时 agent 调用并在对话流展示；
+  - 系统提示词含：六种提问方式、few-shot 工程示例、每卡 why/scenario、上下文感知（保留代码/引导先看、缺上下文引导补齐）；
+  - 通过 `ctx.systemPrompt.section` 注入 agent 指令。
+- **Client**（`lib/client.js`）：
+  - `/askbetter` 命令模式（占位提示）→ 回车调 remote → 弹框选择；
+  - 弹框：卡片折叠/展开、"为什么这么改"、场景自动判断（评分制）+ 可点击切换纠错 + 推荐标记、代码/报错上下文识别提示；
+  - 直接输入 `/askbetter 需求` 回车 → 走 agent 工具路径。
 
 ## 开发与测试
 
 ```sh
-node --check lib/index.js
-node --check lib/client.js
-# 同步源码到 profile 安装副本（改代码后执行，host 代码变更需重启 dsh web）
-powershell -File sync.ps1
-# 浏览器端端到端自动化测试（CDP 驱动 headless Chrome，需本机 Chrome）
-node test/cdp-probe.mjs
+# 单元测试（先同步副本）
+robocopy lib "C:\Users\zhengby\.dsh\profiles\web\node_modules\dsh-askbetter\lib" /E /NFL /NDL /NJH /NJS
+node test/unit.test.mjs          # host 纯函数（validatePrompts/formatCards）
+node test/client-unit.test.mjs   # client 纯函数（detectScenario/sortCards/detectContext）
+# E2E（CDP 驱动 headless Chrome，需本机 Chrome + 重启后的 host）
+node test/cdp-menu-test.mjs
+node test/cdp-dock-test.mjs      # 弹框交互（折叠/场景切换）
+node test/cdp-context-test.mjs   # 上下文识别提示
+node test/cdp-e2e-test.mjs       # agent 工具路径
+# V0.3a 上下文感知实测（调 API 生成，检查 prompt 行为）
+node test/v03a-check.mjs
 ```
+
+流程闭环见 `DEVELOPMENT.md`。
 
 ## 已知实现要点
 
