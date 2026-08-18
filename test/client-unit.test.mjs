@@ -19,11 +19,11 @@ const req = reqRoot;
 const mod = m.factory((name) => req(name));
 
 const internals = mod.__internals;
-if (!internals || typeof internals.detectScenario !== "function" || typeof internals.sortCards !== "function") {
-  console.log("✗ client 未导出 __internals（detectScenario/sortCards）——测试预期为红，等待实现");
+if (!internals || typeof internals.detectScenario !== "function" || typeof internals.sortCards !== "function" || typeof internals.detectContext !== "function") {
+  console.log("✗ client 未导出 __internals（detectScenario/sortCards/detectContext）——测试预期为红，等待实现");
   process.exit(2);
 }
-const { detectScenario, sortCards } = internals;
+const { detectScenario, sortCards, detectContext } = internals;
 
 let passed = 0;
 let failed = 0;
@@ -66,6 +66,20 @@ const cards2 = [
 ];
 const s2 = sortCards(cards2, "产品");
 assert(s2.map((c) => c.name).join("") === "XZY", "同组内保持原序（X 在 Z 前）");
+
+// ---- detectContext ----
+{
+  const c1 = detectContext("```go\nfunc main() {}\n```\n这段代码为什么慢");
+  assert(c1.hasCode === true, "代码围栏→hasCode");
+  const c2 = detectContext("    func main() {\n        fmt.Println(x)\n    }");
+  assert(c2.hasCode === true, "缩进代码→hasCode");
+  const c3 = detectContext("panic: runtime error: index out of range");
+  assert(c3.hasError === true, "panic/error→hasError");
+  const c4 = detectContext("程序报错了，一直崩溃，帮我看看");
+  assert(c4.hasError === true, "中文报错→hasError");
+  const c5 = detectContext("帮我写一个年会策划方案");
+  assert(c5.hasCode === false && c5.hasError === false, "普通需求→无上下文");
+}
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 if (failed > 0) process.exit(1);
