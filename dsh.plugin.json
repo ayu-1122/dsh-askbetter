@@ -1,0 +1,12 @@
+{
+  "name": "dsh-askbetter",
+  "description": "提示词生成器：输入 /askbetter 你的需求，生成多种提问方式的定制提示词供你选择",
+  "version": "0.1.0",
+  "entry": {
+    "name": "dsh-askbetter",
+    "inject": []
+  },
+  "client": {
+    "platform": "web"
+  }
+}
