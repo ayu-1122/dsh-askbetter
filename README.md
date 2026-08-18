@@ -97,13 +97,6 @@ node test/v03a-check.mjs
 
 开发流程闭环（TDD → E2E → 产品评审 → 迭代 → 回顾）见 [DEVELOPMENT.md](DEVELOPMENT.md)。
 
-## 🗺 路线图
-
-- ✅ **V0.2** 生成质量（few-shot / why / scenario）+ 场景预选
-- ✅ **V0.3** 上下文工程化（上下文感知提示词 + 代码/报错识别）
-- ⬜ **V0.4** 模板库 + 版本管理 + 采纳率采集
-- ⬜ **V0.5** 按场景数据驱动推荐 + 团队共享
-
 ## 📄 License
 
 [MIT](LICENSE) © [ayu-1122](https://github.com/ayu-1122)
